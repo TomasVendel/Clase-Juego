@@ -12,28 +12,46 @@ import java.util.*;
 @RestController
 @RequestMapping("/api")
 public class ClubApi {
-    record NuevoSocio(@NotBlank String nombre){}
-    record NuevoJuego(@NotBlank String nombre){}
-    record NuevaSesion(@NotNull LocalDate fecha, @NotNull UUID juegoId){}
-    record CargarResultado(@NotNull UUID sesionId, @NotNull UUID socioId, @Min(-100) @Max(100) int puntos){}
+    record NuevoSocio(@NotBlank String nombre) {
+    }
+
+    record NuevoJuego(@NotBlank String nombre) {
+    }
+
+    record NuevaSesion(@NotNull LocalDate fecha, @NotNull UUID juegoId) {
+    }
+
+    record CargarResultado(@NotNull UUID sesionId, @NotNull UUID socioId, @Min(-100) @Max(100) int puntos) {
+    }
 
     private final ClubService service;
-    public ClubApi(ClubService service){ this.service = service; }
 
-    @PostMapping("/socios") public ResponseEntity<?> crearSocio(@RequestBody NuevoSocio req){
+    public ClubApi(ClubService service) {
+        this.service = service;
+    }
+
+    @PostMapping("/socios")
+    public ResponseEntity<?> crearSocio(@RequestBody NuevoSocio req) {
         return ResponseEntity.ok(service.crearSocio(req.nombre()));
     }
-    @PostMapping("/juegos") public ResponseEntity<?> crearJuego(@RequestBody NuevoJuego req){
+
+    @PostMapping("/juegos")
+    public ResponseEntity<?> crearJuego(@RequestBody NuevoJuego req) {
         return ResponseEntity.ok(service.crearJuego(req.nombre()));
     }
-    @PostMapping("/sesiones") public ResponseEntity<?> crearSesion(@RequestBody NuevaSesion req){
+
+    @PostMapping("/sesiones")
+    public ResponseEntity<?> crearSesion(@RequestBody NuevaSesion req) {
         return ResponseEntity.ok(service.crearSesion(req.fecha(), req.juegoId()));
     }
-    @PostMapping("/resultados") public ResponseEntity<?> cargarResultado(@RequestBody CargarResultado req){
+
+    @PostMapping("/resultados")
+    public ResponseEntity<?> cargarResultado(@RequestBody CargarResultado req) {
         return ResponseEntity.ok(service.cargarResultado(req.sesionId(), req.socioId(), req.puntos()));
     }
+
     @GetMapping("/ranking")
-    public ResponseEntity<?> ranking(@RequestParam UUID juegoId, @RequestParam String ym){
+    public ResponseEntity<?> ranking(@RequestParam UUID juegoId, @RequestParam String ym) {
         var yearMonth = YearMonth.parse(ym); // "2025-08"
         return ResponseEntity.ok(service.rankingMensual(juegoId, yearMonth));
     }

@@ -17,8 +17,19 @@ public class ClubService {
 
     public Socio crearSocio(String nombre) {
         // TODO: validar no vacío, trim, longitud razonable, normalización
+        if(null==nombre){
+            throw new IllegalArgumentException("nombre vacio");
+        }
+        String nombreNormalizado = nombre.trim().toLowerCase();
+        if(nombreNormalizado.length()<2||nombreNormalizado.length()>50){
+            throw new IllegalArgumentException("nombre demasiado corto o demasiado largo");
+        }
         // TODO: prohibir duplicados exactos por nombre
-        throw new UnsupportedOperationException("TODO");
+        boolean repetido = repo.socios().stream().anyMatch(socio -> socio.getNombre().equals(nombreNormalizado));
+        if (repetido){
+            throw new IllegalStateException("Ya existe");
+        }
+        return repo.save(new Socio(nombreNormalizado));
     }
 
     public Juego crearJuego(String nombre) {
